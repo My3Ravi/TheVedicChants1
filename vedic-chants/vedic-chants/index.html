@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitleTag">Vedic Chants - Songs and Stotras</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="theme-blue">
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" aria-label="Vedic Chants Home">
+        <div class="brand-icon" id="headerLogoDisplay" title="Vedic Chants">
+          <img src="assets/logo.png" alt="Vedic Chants Logo">
+        </div>
+        <div class="brand-text">
+          <h1 id="headerTitleDisplay">Vedic Chants</h1>
+          <p id="headerSubtitleDisplay">Songs and Stotras</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="socialLinksDisplay" class="header-social-icons" aria-label="Social media links"></div>
+
+        <button type="button" class="header-pill-btn" id="openLibraryBtn" aria-label="Open saved chants library">
+          ☆ <span data-i18n="library">My Library</span>
+        </button>
+
+        <div class="theme-controls" role="group" aria-label="Color theme and dark mode">
+          <button type="button" class="color-dot active" data-theme="blue" style="background:#1d4ed8;" title="Blue theme" aria-label="Blue theme"></button>
+          <button type="button" class="color-dot" data-theme="sandalwood" style="background:#b58b45;" title="Gold theme" aria-label="Gold theme"></button>
+          <button type="button" class="color-dot" data-theme="black" style="background:#171717;" title="Black theme" aria-label="Black theme"></button>
+          <button type="button" class="dark-mode-btn" id="darkModeToggleBtn" aria-pressed="false">🌙 Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <!-- Left Sidebar: 18 Reading Scripts (horizontal pill strip on mobile, no dropdowns) -->
+    <aside class="sidebar left-sidebar" aria-label="Reading scripts">
+      <div class="sidebar-title">🌐 <span data-i18n="scripts">Reading Script</span></div>
+      <ul class="lang-list" id="languageList" role="list"></ul>
+    </aside>
+
+    <!-- Main Content: Home Grid or Chant Reader -->
+    <main class="main-content" id="mainContent" tabindex="-1"></main>
+
+    <!-- Right Sidebar: Instant Multi-Script Search & Categories -->
+    <aside class="sidebar right-sidebar" aria-label="Search and categories">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-box" placeholder="🔍 Search stotram or song..." autocomplete="off" aria-label="Search stotram or song">
+        <span class="search-shortcut" aria-hidden="true">Ctrl K</span>
+      </div>
+      <div class="sidebar-title">📂 <span data-i18n="categories">Categories</span></div>
+      <ul class="category-list" id="categoryList" role="list"></ul>
+    </aside>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p id="footerTextDisplay">© 2026 Vedic Chants</p>
+
+    <nav class="footer-links" aria-label="Site information">
+      <button type="button" class="footer-link-btn" data-page="about">
+        <span class="footer-icon" aria-hidden="true">ॐ</span>
+        <span data-i18n="about">About</span>
+      </button>
+      <button type="button" class="footer-link-btn" data-page="disclaimer">
+        <span class="footer-icon" aria-hidden="true">ⓘ</span>
+        <span data-i18n="disclaimer">Disclaimer</span>
+      </button>
+      <button type="button" class="footer-link-btn" data-page="privacyPolicy">
+        <span class="footer-icon" aria-hidden="true">🔒</span>
+        <span data-i18n="privacy">Privacy Policy</span>
+      </button>
+      <button type="button" class="footer-link-btn" data-page="contactUs">
+        <span class="footer-icon" aria-hidden="true">✉</span>
+        <span data-i18n="contact">Contact Us</span>
+      </button>
+    </nav>
+
+    <!-- Segmented UI Language Buttons (no dropdown) -->
+    <div class="ui-lang-switch" role="group" aria-label="Interface language">
+      <span class="ui-lang-label" data-i18n="uiLang">Interface:</span>
+      <button type="button" class="ui-lang-btn" data-uilang="te">తెలుగు</button>
+      <button type="button" class="ui-lang-btn" data-uilang="en">English</button>
+      <button type="button" class="ui-lang-btn" data-uilang="hi">हिन्दी</button>
+    </div>
+  </footer>
+
+  <!-- Personal Library Slide-Out Drawer -->
+  <div class="drawer-backdrop" id="libraryBackdrop"></div>
+  <aside class="library-drawer" id="libraryDrawer" aria-label="Personal reading library" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="section-kicker" data-i18n="personalLibrary">PERSONAL LIBRARY</div>
+        <h2 data-i18n="myLibraryTitle">My Vedic Library</h2>
+      </div>
+      <button type="button" class="icon-close-btn" id="closeLibraryBtn" aria-label="Close library">✕</button>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-libmode="saved" role="tab" aria-selected="true">☆ <span data-i18n="savedChants">Saved Chants</span></button>
+      <button type="button" class="drawer-tab" data-libmode="recent" role="tab" aria-selected="false">◷ <span data-i18n="recentChants">Recently Read</span></button>
+    </div>
+    <div id="libraryListHost" class="drawer-body"></div>
+  </aside>
+
+  <!-- In-Page Footer Info Modal (About, Disclaimer, Privacy Policy, Contact Us — never blank!) -->
+  <div class="modal-overlay" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-box modal-box-md">
+      <div class="modal-header">
+        <h2 id="infoModalTitle">Information</h2>
+        <button type="button" class="icon-close-btn" id="closeInfoModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="info-modal-body" id="infoModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Admin Modal (opened via Ctrl+Shift+A, 5x logo tap, or #admin URL hash) -->
+  <div class="modal-overlay" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <h2 id="adminModalTitle">⚙️ Admin Dashboard</h2>
+        <div class="admin-header-right">
+          <div class="admin-lang-pills" role="group" aria-label="Admin language">
+            <button type="button" class="admin-lang-btn" data-adminlang="en">EN</button>
+            <button type="button" class="admin-lang-btn" data-adminlang="te">తెలుగు</button>
+          </div>
+          <button type="button" class="icon-close-btn" id="closeAdminBtn" aria-label="Close admin panel">✕</button>
+        </div>
+      </div>
+
+      <!-- Admin Login View -->
+      <section id="adminLoginSection" class="admin-login-section">
+        <p class="admin-helper-text" data-admin-te="కొత్త స్తోత్రాలు జోడించడానికి లేదా సెట్టింగ్స్ మార్చడానికి అడ్మిన్ పాస్‌వర్డ్ ఎంటర్ చేయండి." data-admin-en="Enter your admin password to add chants, manage categories, or update site settings.">
+          Enter your admin password to add chants, manage categories, or update site settings.
+        </p>
+        <div class="form-group">
+          <label for="adminPasswordInput" data-admin-te="అడ్మిన్ పాస్‌వర్డ్" data-admin-en="Admin Password">Admin Password</label>
+          <input type="password" id="adminPasswordInput" class="form-control" placeholder="Enter password" autocomplete="current-password">
+        </div>
+        <div id="adminLoginError" class="form-error" role="alert"></div>
+        <button type="button" class="btn-primary" id="loginSubmitBtn" data-admin-te="లాగిన్ చేయండి" data-admin-en="Unlock Dashboard">Unlock Dashboard</button>
+      </section>
+
+      <!-- Admin Dashboard View -->
+      <section id="adminDashboardSection" style="display:none;">
+        <div class="admin-actions-bar">
+          <div class="admin-actions-left">
+            <button type="button" class="btn-accent" id="exportDataJsBtn" data-admin-te="💾 కొత్త data.js డౌన్‌లోడ్ చేయి" data-admin-en="💾 Download Updated data.js">💾 Download Updated data.js</button>
+            <button type="button" class="btn-secondary" id="exportJsonBtn" data-admin-te="📥 JSON బ్యాకప్" data-admin-en="📥 JSON Backup">📥 JSON Backup</button>
+            <label class="btn-secondary file-btn-label">
+              <span data-admin-te="📤 JSON రీస్టోర్" data-admin-en="📤 JSON Restore">📤 JSON Restore</span>
+              <input type="file" id="importJsonInput" accept=".json" hidden>
+            </label>
+          </div>
+          <button type="button" class="btn-danger" id="logoutBtn" data-admin-te="🚪 లాగౌట్" data-admin-en="🚪 Logout">🚪 Logout</button>
+        </div>
+
+        <div class="admin-tip-box" data-admin-te="💡 <strong>కొత్త కంటెంట్ శాశ్వతంగా సేవ్ చేయడం ఎలా?</strong> ఇక్కడ స్తోత్రాలు జోడించిన తర్వాత <strong>Download Updated data.js</strong> నొక్కి, ఆ ఫైల్‌ను మీ ఫోల్డర్‌లోని <code>js/data.js</code> స్థానంలో రీప్లేస్ చేయండి." data-admin-en="💡 <strong>How to publish permanently:</strong> Add or edit chants here, click <strong>Download Updated data.js</strong>, and replace <code>js/data.js</code> inside your website folder. Changes are also saved immediately in this browser.">
+          💡 <strong>How to publish permanently:</strong> Add or edit chants here, click <strong>Download Updated data.js</strong>, and replace <code>js/data.js</code> inside your website folder. Changes are also saved immediately in this browser.
+        </div>
+
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="posts" role="tab">📝 <span data-admin-te="స్తోత్రాలు" data-admin-en="Chants & Posts">Chants &amp; Posts</span></button>
+          <button type="button" class="tab-btn" data-tab="categories" role="tab">📂 <span data-admin-te="విభాగాలు" data-admin-en="Categories">Categories</span></button>
+          <button type="button" class="tab-btn" data-tab="settings" role="tab">🎨 <span data-admin-te="సెట్టింగ్స్ & పేజీలు" data-admin-en="Settings & Pages">Settings &amp; Pages</span></button>
+        </div>
+
+        <!-- TAB 1: POSTS -->
+        <div id="tabPostsContent" class="admin-tab-panel">
+          <div class="admin-panel-head">
+            <h3 id="postFormHeading">➕ Add New Chant / Song</h3>
+            <button type="button" class="btn-secondary btn-sm" id="resetPostFormBtn" style="display:none;">Cancel Edit</button>
+          </div>
+          <input type="hidden" id="editPostId">
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="postTitle" data-admin-te="శీర్షిక (తెలుగులో టైప్ చేయండి)" data-admin-en="Title (type in Telugu for auto-transliteration)">Title (type in Telugu for auto-transliteration)</label>
+              <input type="text" id="postTitle" class="form-control" placeholder="ఉదా: శ్రీ విష్ణు సహస్రనామ స్తోత్రం">
+            </div>
+            <div class="form-group">
+              <label for="postCategory" data-admin-te="విభాగం" data-admin-en="Category">Category</label>
+              <select id="postCategory" class="form-control"></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="postLyrics" data-admin-te="పూర్తి సాహిత్యం (తెలుగులో పేస్ట్ చేయండి)" data-admin-en="Full Lyrics (paste in Telugu — converts to all 18 scripts automatically)">Full Lyrics (paste in Telugu — converts to all 18 scripts automatically)</label>
+            <textarea id="postLyrics" class="form-control textarea-tall" placeholder="ఇక్కడ తెలుగులో స్తోత్రం లేదా పాటను పేస్ట్ చేయండి..."></textarea>
+          </div>
+
+          <!-- Live Transliteration Preview -->
+          <div class="live-preview-box">
+            <div class="live-preview-head">
+              <span>✨ Live Script Preview</span>
+              <div class="preview-script-pills">
+                <button type="button" class="preview-pill active" data-preview="devanagari">Devanagari</button>
+                <button type="button" class="preview-pill" data-preview="iast">IAST</button>
+                <button type="button" class="preview-pill" data-preview="roman">English</button>
+                <button type="button" class="preview-pill" data-preview="tamil">Tamil</button>
+                <button type="button" class="preview-pill" data-preview="kannada">Kannada</button>
+              </div>
+            </div>
+            <div id="liveLyricsPreview" class="live-preview-content">Start typing lyrics above to preview how they transliterate...</div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="postMeaning" data-admin-te="తాత్పర్యం / భావార్థం (తెలుగు - ఐచ్ఛికం)" data-admin-en="Meaning / Taatparyam in Telugu (optional)">Meaning / Taatparyam in Telugu (optional)</label>
+              <textarea id="postMeaning" class="form-control" rows="4" placeholder="1. మొదటి శ్లోకం భావం&#10;2. రెండవ శ్లోకం భావం"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="postMeaningEn" data-admin-te="ఇంగ్లీష్ భావార్థం (ఐచ్ఛికం)" data-admin-en="English Meaning (optional — shown cleanly for English readers)">English Meaning (optional — shown cleanly for English readers)</label>
+              <textarea id="postMeaningEn" class="form-control" rows="4" placeholder="Optional English translation or summary..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="postYoutube" data-admin-te="YouTube లింక్ లేదా వీడియో ID (ఐచ్ఛికం)" data-admin-en="YouTube Video Link or ID (optional)">YouTube Video Link or ID (optional)</label>
+            <input type="text" id="postYoutube" class="form-control" placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=...">
+            <div id="ytPreviewHint" class="yt-preview-hint"></div>
+          </div>
+
+          <button type="button" class="btn-primary" id="savePostBtn">🚀 Save Chant</button>
+
+          <h3 class="admin-subhead">📚 Existing Chants (<span id="adminPostCount">0</span>)</h3>
+          <div id="adminPostsList" class="admin-list-box"></div>
+        </div>
+
+        <!-- TAB 2: CATEGORIES -->
+        <div id="tabCategoriesContent" class="admin-tab-panel" style="display:none;">
+          <h3>📂 Manage Categories</h3>
+          <div class="inline-add-row">
+            <input type="text" id="newCategoryInput" class="form-control" placeholder="New category name (e.g. సుబ్రహ్మణ్య స్తోత్రాలు)">
+            <button type="button" class="btn-primary" id="addCategoryBtn">➕ Add</button>
+          </div>
+          <div id="adminCategoriesList" class="admin-list-box"></div>
+        </div>
+
+        <!-- TAB 3: SETTINGS & PAGES -->
+        <div id="tabSettingsContent" class="admin-tab-panel" style="display:none;">
+          <h3>🎨 Site Branding &amp; Access</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="settingSiteTitle">Website Title</label>
+              <input type="text" id="settingSiteTitle" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="settingSiteSubtitle">Subtitle / Tagline</label>
+              <input type="text" id="settingSiteSubtitle" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="settingFooterText">Footer Copyright Text</label>
+              <input type="text" id="settingFooterText" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="settingAdminPassword">Admin Password (leave blank to keep current)</label>
+              <input type="password" id="settingAdminPassword" class="form-control" placeholder="Leave blank to keep existing">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="settingLogoFile">Custom Logo Image (auto-optimized to keep file lightweight)</label>
+            <div class="logo-upload-row">
+              <img id="settingLogoPreview" class="logo-preview-thumb" alt="Logo preview">
+              <input type="file" id="settingLogoFile" accept="image/*" class="form-control">
+              <button type="button" class="btn-secondary btn-sm" id="resetLogoBtn">Use Default</button>
+            </div>
+          </div>
+
+          <h3 class="admin-subhead">📄 Footer Pages (About, Disclaimer, Privacy Policy, Contact Us)</h3>
+          <div class="form-group">
+            <label for="settingAbout">About</label>
+            <textarea id="settingAbout" class="form-control" rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="settingDisclaimer">Disclaimer</label>
+            <textarea id="settingDisclaimer" class="form-control" rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="settingPrivacyPolicy">Privacy Policy</label>
+            <textarea id="settingPrivacyPolicy" class="form-control" rows="5"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="settingContactUs">Contact Us</label>
+            <textarea id="settingContactUs" class="form-control" rows="4"></textarea>
+          </div>
+
+          <h3 class="admin-subhead">🔗 Header Social Media Links</h3>
+          <div id="socialAccountsEditor" class="editor-stack"></div>
+          <button type="button" class="btn-secondary btn-sm" id="addSocialAccountBtn">＋ Add Social Link</button>
+
+          <div class="settings-save-bar">
+            <button type="button" class="btn-primary" id="saveSettingsBtn">💾 Save Settings</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Single Back-to-Top Button & Toast -->
+  <button type="button" class="back-to-top-btn" id="backToTopBtn" aria-label="Back to top" title="Back to top">↑</button>
+  <div class="toast" id="vvToast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/transliterate.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
